@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products - Pure Linen Living</title>
+    <meta name="description" content="Browse our complete collection of sustainable linen clothing, bedding, tableware, and home decor.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style>
+        :root {
+            --linen-oatmeal: #F5F1EB;
+            --linen-flax: #E8DDD4;
+            --sage-green: #9CAF88;
+            --dusty-rose: #D4A5A5;
+            --charcoal: #3A3A3A;
+            --terracotta: #C17B5A;
+            --forest-green: #4A5D23;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--linen-oatmeal);
+            color: var(--charcoal);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--sage-green), var(--forest-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .filter-sidebar {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .price-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--sage-green);
+            cursor: pointer;
+        }
+        
+        .filter-tag {
+            background: var(--sage-green);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.25rem;
+        }
+        
+        .filter-tag button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .cart-badge {
+            background: var(--terracotta);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .product-modal {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .quantity-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid var(--sage-green);
+            background: white;
+            color: var(--sage-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--sage-green);
+            color: white;
+        }
+        
+        .size-option {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .size-option.selected {
+            border-color: var(--sage-green);
+            background: var(--sage-green);
+            color: white;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 2px #ddd;
+        }
+        
+        .color-option.selected {
+            box-shadow: 0 0 0 2px var(--sage-green);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-gradient">Pure Linen Living</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="products.html" class="nav-link text-sage-green font-semibold">Products</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-gray-900">About</a>
+                    <div class="relative">
+                        <button id="cart-toggle" class="p-2 text-gray-700 hover:text-gray-900 relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                            </svg>
+                            <span id="cart-count" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-toggle" class="p-2 text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="font-display text-4xl font-bold text-gray-800 mb-4">Our Complete Collection</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Discover sustainable linen products crafted with care for your wardrobe, home, and lifestyle.
+                </p>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="max-w-md mx-auto">
+                <div class="relative">
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Search products..." 
+                        class="w-full px-6 py-3 pl-12 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-sage-green focus:border-transparent"
+                    >
+                    <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Filter Sidebar -->
+                <div class="lg:w-1/4">
+                    <div class="filter-sidebar p-6 sticky top-24">
+                        <h3 class="font-display text-xl font-bold mb-6">Filters</h3>
+                        
+                        <!-- Active Filters -->
+                        <div id="active-filters" class="mb-6 hidden">
+                            <h4 class="font-semibold mb-3">Active Filters</h4>
+                            <div id="filter-tags" class="flex flex-wrap gap-2"></div>
+                            <button id="clear-filters" class="text-sage-green hover:text-forest-green text-sm mt-3">Clear All</button>
+                        </div>
+                        
+                        <!-- Categories -->
+                        <div class="mb-8">
+                            <h4 class="font-semibold mb-4">Categories</h4>
+                            <div class="space-y-3">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="category-filter rounded text-sage-green focus:ring-sage-green" value="clothing">
+                                    <span class="ml-3">Clothing <span class="text-sm text-gray-500">(18)</span></span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="category-filter rounded text-sage-green focus:ring-sage-green" value="bedding">
+                                    <span class="ml-3">Bedding <span class="text-sm text-gray-500">(12)</span></span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="category-filter rounded text-sage-green focus:ring-sage-green" value="tableware">
+                                    <span class="ml-3">Tableware <span class="text-sm text-gray-500">(8)</span></span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="category-filter rounded text-sage-green focus:ring-sage-green" value="decor">
+                                    <span class="ml-3">Home Decor <span class="text-sm text-gray-500">(10)</span></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Price Range -->
+                        <div class="mb-8">
+                            <h4 class="font-semibold mb-4">Price Range</h4>
+                            <div class="px-2">
+                                <input type="range" id="price-slider" class="price-slider" min="0" max="500" value="500">
+                                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                                    <span>$0</span>
+                                    <span id="price-display">$500</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Colors -->
+                        <div class="mb-8">
+                            <h4 class="font-semibold mb-4">Colors</h4>
+                            <div class="grid grid-cols-4 gap-3">
+                                <div class="color-filter color-option" style="background-color: #F5F1EB;" data-color="oatmeal" title="Oatmeal"></div>
+                                <div class="color-filter color-option" style="background-color: #E8DDD4;" data-color="flax" title="Flax"></div>
+                                <div class="color-filter color-option" style="background-color: #9CAF88;" data-color="sage" title="Sage"></div>
+                                <div class="color-filter color-option" style="background-color: #D4A5A5;" data-color="rose" title="Dusty Rose"></div>
+                                <div class="color-filter color-option" style="background-color: #3A3A3A;" data-color="charcoal" title="Charcoal"></div>
+                                <div class="color-filter color-option" style="background-color: #C17B5A;" data-color="terracotta" title="Terracotta"></div>
+                                <div class="color-filter color-option" style="background-color: #4A5D23;" data-color="forest" title="Forest Green"></div>
+                                <div class="color-filter color-option" style="background-color: #FFFFFF;" data-color="white" title="White"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sort -->
+                        <div class="mb-8">
+                            <h4 class="font-semibold mb-4">Sort By</h4>
+                            <select id="sort-select" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green focus:border-transparent">
+                                <option value="featured">Featured</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="name">Name A-Z</option>
+                                <option value="newest">Newest First</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Grid -->
+                <div class="lg:w-3/4">
+                    <div class="flex justify-between items-center mb-6">
+                        <p id="product-count" class="text-gray-600">Showing 48 products</p>
+                        <button id="grid-toggle" class="p-2 text-gray-600 hover:text-sage-green">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Products will be dynamically loaded here -->
+                    </div>
+                    
+                    <!-- Load More -->
+                    <div class="text-center mt-12">
+                        <button id="load-more" class="px-8 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors">
+                            Load More Products
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Modal -->
+    <div id="product-modal" class="fixed inset-0 product-modal z-50 hidden flex items-center justify-center p-4">
+        <div class="modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-start mb-6">
+                    <h3 id="modal-title" class="font-display text-2xl font-bold"></h3>
+                    <button id="close-modal" class="p-2 hover:bg-gray-100 rounded-full">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <img id="modal-image" src="" alt="" class="w-full h-80 object-cover rounded-lg mb-4">
+                        <div id="modal-gallery" class="flex gap-2 overflow-x-auto">
+                            <!-- Thumbnail images -->
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="modal-price" class="text-3xl font-bold text-sage-green"></span>
+                                <div class="flex items-center">
+                                    <div class="flex text-yellow-400">
+                                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
+                                        </svg>
+                                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
+                                        </svg>
+                                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
+                                        </svg>
+                                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
+                                        </svg>
+                                        <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                            <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
+                                        </svg>
+                                    </div>
+                                    <span class="ml-2 text-gray-600">(4.8)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="modal-description" class="text-gray-600"></div>
+                        
+                        <!-- Size Selection -->
+                        <div id="size-selection" class="hidden">
+                            <h4 class="font-semibold mb-3">Size</h4>
+                            <div class="flex gap-2">
+                                <div class="size-option" data-size="XS">XS</div>
+                                <div class="size-option" data-size="S">S</div>
+                                <div class="size-option" data-size="M">M</div>
+                                <div class="size-option" data-size="L">L</div>
+                                <div class="size-option" data-size="XL">XL</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Color Selection -->
+                        <div>
+                            <h4 class="font-semibold mb-3">Color</h4>
+                            <div class="flex gap-3">
+                                <div class="color-option" style="background-color: #F5F1EB;" data-color="oatmeal" title="Oatmeal"></div>
+                                <div class="color-option" style="background-color: #E8DDD4;" data-color="flax" title="Flax"></div>
+                                <div class="color-option" style="background-color: #9CAF88;" data-color="sage" title="Sage"></div>
+                                <div class="color-option" style="background-color: #D4A5A5;" data-color="rose" title="Dusty Rose"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quantity -->
+                        <div>
+                            <h4 class="font-semibold mb-3">Quantity</h4>
+                            <div class="flex items-center gap-4">
+                                <button class="quantity-btn" id="decrease-qty">-</button>
+                                <span id="quantity-display" class="text-xl font-semibold">1</span>
+                                <button class="quantity-btn" id="increase-qty">+</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Add to Cart -->
+                        <button id="modal-add-to-cart" class="w-full bg-sage-green text-white py-4 rounded-full font-medium hover:bg-forest-green transition-colors">
+                            Add to Cart
+                        </button>
+                        
+                        <!-- Additional Info -->
+                        <div class="border-t pt-6 space-y-4">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-sage-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="text-sm">Sustainably sourced European linen</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-sage-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="text-sm">Machine washable, gets softer with time</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-5 h-5 text-sage-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="text-sm">30-day return guarantee</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="font-display text-xl font-bold">Shopping Cart</h3>
+                <button id="close-cart" class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <p class="text-gray-500 text-center">Your cart is empty</p>
+        </div>
+        
+        <div class="border-t p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cart-total" class="font-bold text-xl text-sage-green">$0</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-sage-green text-white py-3 rounded-full font-medium hover:bg-forest-green transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>

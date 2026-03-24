@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Pure Linen Living - Sustainable Luxury for Modern Life</title>
+    <meta name="description" content="Discover premium linen clothing and home products crafted with sustainable practices. Experience natural luxury that gets better with time."/>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    
+    <style>
+        :root {
+            --linen-oatmeal: #F5F1EB;
+            --linen-flax: #E8DDD4;
+            --sage-green: #9CAF88;
+            --dusty-rose: #D4A5A5;
+            --charcoal: #3A3A3A;
+            --terracotta: #C17B5A;
+            --forest-green: #4A5D23;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--linen-oatmeal);
+            color: var(--charcoal);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--linen-oatmeal) 0%, var(--linen-flax) 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-image {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 60%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--sage-green), var(--forest-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+        
+        .category-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .category-card:hover {
+            transform: scale(1.02);
+        }
+        
+        .category-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            color: white;
+            padding: 2rem;
+        }
+        
+        .sustainability-metric {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .cart-badge {
+            background: var(--terracotta);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .splide__arrow {
+            background: var(--sage-green) !important;
+            opacity: 0.8;
+        }
+        
+        .splide__arrow:hover {
+            opacity: 1;
+        }
+        
+        #p5-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+    </style>
+<script src="https://statics.moonshot.cn/sdk/preview-widgets.min.js" defer=""></script></head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-gradient">Pure Linen Living</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="products.html" class="nav-link text-gray-700 hover:text-gray-900">Products</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-gray-900">About</a>
+                    <div class="relative">
+                        <button id="cart-toggle" class="p-2 text-gray-700 hover:text-gray-900 relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                            </svg>
+                            <span id="cart-count" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-toggle" class="p-2 text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center">
+        <div class="hero-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h2 class="font-display text-5xl lg:text-7xl font-bold leading-tight">
+                            <span class="block text-gray-800">Natural</span>
+                            <span class="block text-gradient">Luxury</span>
+                            <span class="block text-gray-600 text-3xl lg:text-4xl font-medium">That Gets Better With Time</span>
+                        </h2>
+                        <p class="text-xl text-gray-600 leading-relaxed max-w-lg">
+                            Discover premium linen clothing and home products crafted with sustainable practices. 
+                            Experience the timeless elegance of natural fibers that soften and improve with every use.
+                        </p>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="products.html" class="inline-flex items-center px-8 py-4 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors duration-300">
+                            Shop Collection
+                            <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </a>
+                        <a href="about.html" class="inline-flex items-center px-8 py-4 border-2 border-sage-green text-sage-green rounded-full font-medium hover:bg-sage-green hover:text-white transition-colors duration-300">
+                            Our Story
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <img src="resources/hero-lifestyle.jpg" alt="Natural linen lifestyle" class="hero-image"/>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Featured Collection</h3>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Handpicked pieces that embody our commitment to sustainable luxury and timeless design.
+                </p>
+            </div>
+            
+            <div class="splide" id="featured-products">
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        <li class="splide__slide">
+                            <div class="product-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/nomadthelabel.com/a2853337d5aa8481e2b738eb53ac11a8f466a2c9.jpg" alt="Linen Dress" class="w-full h-80 object-cover"/>
+                                <div class="p-6">
+                                    <h4 class="font-display text-xl font-semibold mb-2">Flowing Linen Dress</h4>
+                                    <p class="text-gray-600 mb-4">Effortless elegance for any occasion</p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-2xl font-bold text-sage-green">$189</span>
+                                        <button class="add-to-cart bg-sage-green text-white px-6 py-2 rounded-full hover:bg-forest-green transition-colors" data-product="Flowing Linen Dress" data-price="189" data-image="https://kimi-web-img.moonshot.cn/img/nomadthelabel.com/a2853337d5aa8481e2b738eb53ac11a8f466a2c9.jpg">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="product-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/cultiver.com/4b0f5ca2501330dac0e9528b8751dbb0edc1e65a.jpg" alt="Linen Bedding Set" class="w-full h-80 object-cover"/>
+                                <div class="p-6">
+                                    <h4 class="font-display text-xl font-semibold mb-2">Premium Bedding Set</h4>
+                                    <p class="text-gray-600 mb-4">Transform your sleep experience</p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-2xl font-bold text-sage-green">$299</span>
+                                        <button class="add-to-cart bg-sage-green text-white px-6 py-2 rounded-full hover:bg-forest-green transition-colors" data-product="Premium Bedding Set" data-price="299" data-image="https://kimi-web-img.moonshot.cn/img/cultiver.com/4b0f5ca2501330dac0e9528b8751dbb0edc1e65a.jpg">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="splide__slide">
+                            <div class="product-card">
+                                <img src="https://kimi-web-img.moonshot.cn/img/lushfabric.com/f84671e76f9d069c8683484ac1c95cd1ab65e27c.jpg" alt="Linen Table Set" class="w-full h-80 object-cover"/>
+                                <div class="p-6">
+                                    <h4 class="font-display text-xl font-semibold mb-2">Dining Table Collection</h4>
+                                    <p class="text-gray-600 mb-4">Elevate every meal</p>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-2xl font-bold text-sage-green">$149</span>
+                                        <button class="add-to-cart bg-sage-green text-white px-6 py-2 rounded-full hover:bg-forest-green transition-colors" data-product="Dining Table Collection" data-price="149" data-image="https://kimi-web-img.moonshot.cn/img/lushfabric.com/f84671e76f9d069c8683484ac1c95cd1ab65e27c.jpg">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-20" style="background-color: var(--linen-oatmeal);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Shop by Category</h3>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Explore our complete collection of sustainable linen products for every aspect of your life.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="category-card reveal" onclick="window.location.href=&#39;products.html?category=clothing&#39;">
+                    <img src="https://kimi-web-img.moonshot.cn/img/nomadthelabel.com/a2853337d5aa8481e2b738eb53ac11a8f466a2c9.jpg" alt="Linen Clothing" class="w-full h-64 object-cover"/>
+                    <div class="category-overlay">
+                        <h4 class="font-display text-2xl font-bold mb-2">Clothing</h4>
+                        <p class="text-sm opacity-90">Sustainable fashion that breathes</p>
+                    </div>
+                </div>
+                
+                <div class="category-card reveal" onclick="window.location.href=&#39;products.html?category=bedding&#39;">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cultiver.com/4b0f5ca2501330dac0e9528b8751dbb0edc1e65a.jpg" alt="Linen Bedding" class="w-full h-64 object-cover"/>
+                    <div class="category-overlay">
+                        <h4 class="font-display text-2xl font-bold mb-2">Bedding</h4>
+                        <p class="text-sm opacity-90">Transform your sleep sanctuary</p>
+                    </div>
+                </div>
+                
+                <div class="category-card reveal" onclick="window.location.href=&#39;products.html?category=tableware&#39;">
+                    <img src="https://kimi-web-img.moonshot.cn/img/lushfabric.com/f84671e76f9d069c8683484ac1c95cd1ab65e27c.jpg" alt="Linen Tableware" class="w-full h-64 object-cover"/>
+                    <div class="category-overlay">
+                        <h4 class="font-display text-2xl font-bold mb-2">Tableware</h4>
+                        <p class="text-sm opacity-90">Elevate every dining experience</p>
+                    </div>
+                </div>
+                
+                <div class="category-card reveal" onclick="window.location.href=&#39;products.html?category=decor&#39;">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i5.walmartimages.com/d6ce78b983b390fc110f27bbdd702afdb8daf4db.jpeg" alt="Linen Decor" class="w-full h-64 object-cover"/>
+                    <div class="category-overlay">
+                        <h4 class="font-display text-2xl font-bold mb-2">Home Decor</h4>
+                        <p class="text-sm opacity-90">Natural beauty for your space</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Sustainable by Nature</h3>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Linen is one of the most sustainable fabrics on Earth. From the flax plant&#39;s minimal water needs 
+                    to the fabric&#39;s biodegradability, every choice we make honors our planet.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                <div class="sustainability-metric reveal">
+                    <div class="text-4xl font-bold text-sage-green mb-2">85%</div>
+                    <h4 class="font-semibold text-lg mb-2">European Origin</h4>
+                    <p class="text-gray-600">Our flax is sustainably grown in Europe using traditional farming methods</p>
+                </div>
+                
+                <div class="sustainability-metric reveal">
+                    <div class="text-4xl font-bold text-sage-green mb-2">5x</div>
+                    <h4 class="font-semibold text-lg mb-2">Less Emissions</h4>
+                    <p class="text-gray-600">Linen production generates 5x fewer greenhouse gases than polyester</p>
+                </div>
+                
+                <div class="sustainability-metric reveal">
+                    <div class="text-4xl font-bold text-sage-green mb-2">100%</div>
+                    <h4 class="font-semibold text-lg mb-2">Biodegradable</h4>
+                    <p class="text-gray-600">Pure linen returns to the earth naturally at end of life</p>
+                </div>
+            </div>
+            
+            <div class="text-center reveal">
+                <div id="sustainability-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-20" style="background-color: var(--linen-flax);">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Join Our Community</h3>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Get 10% off your first order and be the first to know about new collections, 
+                    sustainability tips, and exclusive offers.
+                </p>
+                
+                <form id="newsletter-form" class="max-w-md mx-auto">
+                    <div class="flex gap-4">
+                        <input type="email" id="email" placeholder="Enter your email" required="" class="flex-1 px-6 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-sage-green focus:border-transparent"/>
+                        <button type="submit" class="px-8 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors duration-300">
+                            Subscribe
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-4">
+                        We respect your privacy. Unsubscribe at any time.
+                    </p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h4 class="font-display text-2xl font-bold text-gradient mb-4">Pure Linen Living</h4>
+                <p class="text-gray-300 mb-8">Sustainable luxury for modern life</p>
+                <p class="text-sm text-gray-400">
+                    © 2024 Pure Linen Living. Crafted with care for people and planet.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="font-display text-xl font-bold">Shopping Cart</h3>
+                <button id="close-cart" class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <p class="text-gray-500 text-center">Your cart is empty</p>
+        </div>
+        
+        <div class="border-t p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cart-total" class="font-bold text-xl text-sage-green">$0</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-sage-green text-white py-3 rounded-full font-medium hover:bg-forest-green transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed" disabled="">
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <script src="main.js"></script>
+
+</body></html>

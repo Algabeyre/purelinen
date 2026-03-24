@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Pure Linen Living</title>
+    <meta name="description" content="Review your sustainable linen products and complete your purchase.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style>
+        :root {
+            --linen-oatmeal: #F5F1EB;
+            --linen-flax: #E8DDD4;
+            --sage-green: #9CAF88;
+            --dusty-rose: #D4A5A5;
+            --charcoal: #3A3A3A;
+            --terracotta: #C17B5A;
+            --forest-green: #4A5D23;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--linen-oatmeal);
+            color: var(--charcoal);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--sage-green), var(--forest-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .cart-item {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .cart-item:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        
+        .checkout-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .quantity-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--sage-green);
+            background: white;
+            color: var(--sage-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--sage-green);
+            color: white;
+        }
+        
+        .quantity-btn:disabled {
+            border-color: #ccc;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .quantity-btn:disabled:hover {
+            background: white;
+            color: #ccc;
+        }
+        
+        .cart-badge {
+            background: var(--terracotta);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .form-input {
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--sage-green);
+            box-shadow: 0 0 0 3px rgba(156, 175, 136, 0.1);
+        }
+        
+        .checkout-step {
+            display: none;
+        }
+        
+        .checkout-step.active {
+            display: block;
+        }
+        
+        .step-indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background: var(--sage-green);
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background: var(--forest-green);
+            color: white;
+        }
+        
+        .step-line {
+            flex: 1;
+            height: 2px;
+            background: #e5e7eb;
+            margin: 0 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .step-line.completed {
+            background: var(--sage-green);
+        }
+        
+        .empty-cart {
+            background: white;
+            border-radius: 20px;
+            padding: 4rem 2rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .success-animation {
+            animation: successPulse 2s ease-in-out;
+        }
+        
+        @keyframes successPulse {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-gradient">Pure Linen Living</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="products.html" class="nav-link text-gray-700 hover:text-gray-900">Products</a>
+                    <a href="about.html" class="nav-link text-gray-700 hover:text-gray-900">About</a>
+                    <div class="relative">
+                        <button id="cart-toggle" class="p-2 text-sage-green font-semibold relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                            </svg>
+                            <span id="cart-count" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-toggle" class="p-2 text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-24 pb-12 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="font-display text-4xl font-bold text-gray-800 mb-4">Shopping Cart</h2>
+                <p class="text-xl text-gray-600">
+                    Review your sustainable linen selections and complete your purchase.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <section class="py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Empty Cart State -->
+            <div id="empty-cart" class="empty-cart reveal hidden">
+                <div class="max-w-md mx-auto">
+                    <svg class="w-24 h-24 mx-auto text-gray-300 mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                    </svg>
+                    <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Your cart is empty</h3>
+                    <p class="text-gray-600 mb-8">Discover our beautiful collection of sustainable linen products.</p>
+                    <a href="products.html" class="inline-flex items-center px-8 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors duration-300">
+                        Start Shopping
+                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cart Content -->
+            <div id="cart-content" class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <!-- Cart Items -->
+                <div class="lg:col-span-2">
+                    <div class="space-y-6" id="cart-items-list">
+                        <!-- Cart items will be dynamically loaded here -->
+                    </div>
+                    
+                    <!-- Cart Summary -->
+                    <div class="mt-8 p-6 bg-white rounded-16 shadow-lg">
+                        <h3 class="font-display text-xl font-bold mb-4">Sustainability Impact</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-sage-green mb-1">85%</div>
+                                <div class="text-sm text-gray-600">European Flax</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-sage-green mb-1">5x</div>
+                                <div class="text-sm text-gray-600">Less Emissions</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-sage-green mb-1">100%</div>
+                                <div class="text-sm text-gray-600">Biodegradable</div>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-4">
+                            Your purchase supports sustainable farming practices and reduces environmental impact.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Checkout Summary -->
+                <div class="lg:col-span-1">
+                    <div class="checkout-card p-6 sticky top-24">
+                        <h3 class="font-display text-xl font-bold mb-6">Order Summary</h3>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="flex justify-between">
+                                <span>Subtotal (<span id="item-count">0</span> items)</span>
+                                <span id="subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Shipping</span>
+                                <span id="shipping">Free</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Tax</span>
+                                <span id="tax">$0.00</span>
+                            </div>
+                            <div class="border-t pt-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-semibold text-lg">Total</span>
+                                    <span id="total" class="font-bold text-2xl text-sage-green">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Discount Code -->
+                        <div class="mb-6">
+                            <div class="flex gap-2">
+                                <input 
+                                    type="text" 
+                                    id="discount-code" 
+                                    placeholder="Discount code" 
+                                    class="flex-1 form-input text-sm"
+                                >
+                                <button id="apply-discount" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm">
+                                    Apply
+                                </button>
+                            </div>
+                            <div id="discount-message" class="text-sm mt-2 hidden"></div>
+                        </div>
+                        
+                        <!-- Checkout Button -->
+                        <button id="checkout-now" class="w-full bg-sage-green text-white py-4 rounded-full font-medium hover:bg-forest-green transition-colors mb-4">
+                            Proceed to Checkout
+                        </button>
+                        
+                        <button id="continue-shopping" class="w-full border-2 border-sage-green text-sage-green py-3 rounded-full font-medium hover:bg-sage-green hover:text-white transition-colors">
+                            Continue Shopping
+                        </button>
+                        
+                        <!-- Trust Badges -->
+                        <div class="mt-8 pt-6 border-t">
+                            <div class="flex items-center justify-center gap-4 text-sm text-gray-600">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-sage-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                    <span>Secure Checkout</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-sage-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                    <span>Free Returns</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-20 max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+            <!-- Step Indicator -->
+            <div class="p-6 border-b">
+                <div class="flex items-center justify-center">
+                    <div class="step-indicator active" id="step-1-indicator">1</div>
+                    <div class="step-line" id="line-1"></div>
+                    <div class="step-indicator" id="step-2-indicator">2</div>
+                    <div class="step-line" id="line-2"></div>
+                    <div class="step-indicator" id="step-3-indicator">3</div>
+                </div>
+                <div class="flex justify-between text-sm text-gray-600 mt-2">
+                    <span>Information</span>
+                    <span>Shipping</span>
+                    <span>Payment</span>
+                </div>
+            </div>
+            
+            <!-- Step 1: Customer Information -->
+            <div id="step-1" class="checkout-step active p-6">
+                <h3 class="font-display text-2xl font-bold mb-6">Customer Information</h3>
+                <form id="customer-form" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">First Name</label>
+                            <input type="text" name="firstName" required class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Last Name</label>
+                            <input type="text" name="lastName" required class="form-input w-full">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" name="email" required class="form-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Phone</label>
+                        <input type="tel" name="phone" required class="form-input w-full">
+                    </div>
+                    <div class="flex justify-end gap-4">
+                        <button type="button" id="close-checkout" class="px-6 py-3 border border-gray-300 rounded-full font-medium hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-6 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors">
+                            Continue to Shipping
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Step 2: Shipping -->
+            <div id="step-2" class="checkout-step p-6">
+                <h3 class="font-display text-2xl font-bold mb-6">Shipping Information</h3>
+                <form id="shipping-form" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Address</label>
+                        <input type="text" name="address" required class="form-input w-full">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">City</label>
+                            <input type="text" name="city" required class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">State</label>
+                            <select name="state" required class="form-input w-full">
+                                <option value="">Select State</option>
+                                <option value="CA">California</option>
+                                <option value="NY">New York</option>
+                                <option value="TX">Texas</option>
+                                <option value="FL">Florida</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">ZIP Code</label>
+                            <input type="text" name="zipCode" required class="form-input w-full">
+                        </div>
+                    </div>
+                    
+                    <!-- Shipping Options -->
+                    <div>
+                        <label class="block text-sm font-medium mb-4">Shipping Method</label>
+                        <div class="space-y-3">
+                            <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="shipping" value="standard" checked class="text-sage-green focus:ring-sage-green">
+                                <div class="ml-4 flex-1">
+                                    <div class="flex justify-between">
+                                        <span class="font-medium">Standard Shipping</span>
+                                        <span class="text-sage-green">Free</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">5-7 business days</div>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="shipping" value="express" class="text-sage-green focus:ring-sage-green">
+                                <div class="ml-4 flex-1">
+                                    <div class="flex justify-between">
+                                        <span class="font-medium">Express Shipping</span>
+                                        <span class="text-sage-green">$15.00</span>
+                                    </div>
+                                    <div class="text-sm text-gray-600">2-3 business days</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button type="button" id="back-to-info" class="px-6 py-3 border border-gray-300 rounded-full font-medium hover:bg-gray-50 transition-colors">
+                            Back to Information
+                        </button>
+                        <button type="submit" class="px-6 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors">
+                            Continue to Payment
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Step 3: Payment -->
+            <div id="step-3" class="checkout-step p-6">
+                <h3 class="font-display text-2xl font-bold mb-6">Payment Information</h3>
+                <form id="payment-form" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Card Number</label>
+                        <input type="text" name="cardNumber" placeholder="1234 5678 9012 3456" required class="form-input w-full">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Expiry Date</label>
+                            <input type="text" name="expiry" placeholder="MM/YY" required class="form-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">CVV</label>
+                            <input type="text" name="cvv" placeholder="123" required class="form-input w-full">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Cardholder Name</label>
+                        <input type="text" name="cardName" required class="form-input w-full">
+                    </div>
+                    
+                    <!-- Order Summary in Payment Step -->
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <h4 class="font-semibold mb-3">Order Summary</h4>
+                        <div id="payment-summary" class="space-y-2 text-sm">
+                            <!-- Order details will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <button type="button" id="back-to-shipping" class="px-6 py-3 border border-gray-300 rounded-full font-medium hover:bg-gray-50 transition-colors">
+                            Back to Shipping
+                        </button>
+                        <button type="submit" class="px-6 py-3 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors">
+                            Complete Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-20 max-w-md w-full p-8 text-center success-animation">
+            <div class="w-20 h-20 bg-sage-green rounded-full flex items-center justify-center mx-auto mb-6">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 class="font-display text-2xl font-bold text-gray-800 mb-4">Order Confirmed!</h3>
+            <p class="text-gray-600 mb-6">
+                Thank you for your purchase. Your sustainable linen products will be shipped within 1-2 business days.
+            </p>
+            <div class="space-y-3">
+                <button id="continue-shopping-success" class="w-full bg-sage-green text-white py-3 rounded-full font-medium hover:bg-forest-green transition-colors">
+                    Continue Shopping
+                </button>
+                <button id="close-success" class="w-full border border-gray-300 text-gray-700 py-3 rounded-full font-medium hover:bg-gray-50 transition-colors">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

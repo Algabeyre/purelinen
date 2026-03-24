@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Pure Linen Living</title>
+    <meta name="description" content="Learn about our commitment to sustainable linen production, ethical practices, and timeless design that honors both people and planet.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --linen-oatmeal: #F5F1EB;
+            --linen-flax: #E8DDD4;
+            --sage-green: #9CAF88;
+            --dusty-rose: #D4A5A5;
+            --charcoal: #3A3A3A;
+            --terracotta: #C17B5A;
+            --forest-green: #4A5D23;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--linen-oatmeal);
+            color: var(--charcoal);
+        }
+        
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, var(--sage-green), var(--forest-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--linen-oatmeal) 0%, var(--linen-flax) 100%);
+            min-height: 60vh;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-image {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.8;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+        }
+        
+        .story-card {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .story-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+        
+        .value-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--sage-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: var(--sage-green);
+            border-radius: 50%;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1.25rem;
+            width: 2px;
+            height: calc(100% + 1rem);
+            background: #e5e7eb;
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .cart-badge {
+            background: var(--terracotta);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--sage-green);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--sage-green);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        
+        .certification-badge {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .certification-badge:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+        
+        .team-member {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="font-display text-2xl font-bold text-gradient">Pure Linen Living</h1>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-700 hover:text-gray-900">Home</a>
+                    <a href="products.html" class="nav-link text-gray-700 hover:text-gray-900">Products</a>
+                    <a href="about.html" class="nav-link text-sage-green font-semibold">About</a>
+                    <div class="relative">
+                        <button id="cart-toggle" class="p-2 text-gray-700 hover:text-gray-900 relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9m-9 0V19a2 2 0 002 2h7a2 2 0 002-2v-4"></path>
+                            </svg>
+                            <span id="cart-count" class="cart-badge hidden">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="md:hidden">
+                    <button id="mobile-menu-toggle" class="p-2 text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section flex items-center">
+        <div class="hero-content max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="space-y-4">
+                        <h2 class="font-display text-5xl lg:text-6xl font-bold leading-tight">
+                            <span class="block text-gray-800">Our Story</span>
+                            <span class="block text-gradient">Sustainable Luxury</span>
+                        </h2>
+                        <p class="text-xl text-gray-600 leading-relaxed max-w-lg">
+                            Founded on the belief that luxury and sustainability can coexist, we create timeless 
+                            linen products that honor both traditional craftsmanship and environmental responsibility.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <img src="resources/hero-dining.jpg" alt="Our story" class="hero-image">
+    </section>
+
+    <!-- Mission Statement -->
+    <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="reveal">
+                <h3 class="font-display text-3xl font-bold text-gray-800 mb-8">Our Mission</h3>
+                <blockquote class="text-2xl text-gray-600 leading-relaxed italic mb-8">
+                    "To create beautiful, sustainable linen products that enhance everyday life while 
+                    preserving the planet for future generations."
+                </blockquote>
+                <p class="text-lg text-gray-600 leading-relaxed">
+                    We believe that true luxury lies not in excess, but in the thoughtful creation of 
+                    products that improve with time, respect the environment, and support the communities 
+                    that make them possible.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Values -->
+    <section class="py-20" style="background-color: var(--linen-oatmeal);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Our Values</h3>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Every decision we make is guided by our core values of sustainability, 
+                    quality, and social responsibility.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="story-card text-center reveal">
+                    <div class="value-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-4">Sustainability First</h4>
+                    <p class="text-gray-600 leading-relaxed">
+                        From European flax farms to your home, every step of our process is designed 
+                        to minimize environmental impact while maximizing product longevity and beauty.
+                    </p>
+                </div>
+                
+                <div class="story-card text-center reveal">
+                    <div class="value-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-4">Artisan Craftsmanship</h4>
+                    <p class="text-gray-600 leading-relaxed">
+                        We partner with skilled artisans who have honed their craft over generations, 
+                        ensuring each piece meets our exacting standards for quality and beauty.
+                    </p>
+                </div>
+                
+                <div class="story-card text-center reveal">
+                    <div class="value-icon">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-4">Community Impact</h4>
+                    <p class="text-gray-600 leading-relaxed">
+                        We believe in fair wages, safe working conditions, and supporting the communities 
+                        where our products are made. Every purchase contributes to positive change.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Our Journey -->
+    <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Our Journey</h3>
+                <p class="text-xl text-gray-600">
+                    From a simple idea to a sustainable luxury brand, our story is one of passion, 
+                    perseverance, and commitment to positive change.
+                </p>
+            </div>
+            
+            <div class="space-y-8">
+                <div class="timeline-item reveal">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h4 class="font-display text-xl font-bold text-sage-green mb-2">2018 - The Beginning</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            Founded in a small studio with a vision to revolutionize sustainable home textiles. 
+                            Our founder discovered the beauty of European linen during travels through France and 
+                            became passionate about its environmental benefits.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h4 class="font-display text-xl font-bold text-sage-green mb-2">2019 - Artisan Partnerships</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            Established partnerships with family-owned mills in Lithuania and Portugal, 
+                            ensuring traditional craftsmanship techniques are preserved while providing 
+                            fair wages and safe working conditions for all workers.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h4 class="font-display text-xl font-bold text-sage-green mb-2">2021 - Sustainability Certification</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            Achieved OEKO-TEX and European Flax certifications, validating our commitment 
+                            to chemical-free production and sustainable farming practices. Every product 
+                            now carries these important quality assurance marks.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h4 class="font-display text-xl font-bold text-sage-green mb-2">2023 - Circular Initiative</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            Launched our take-back program and repair service, extending the life of our 
+                            products and reducing waste. This circular approach ensures our linen continues 
+                            to bring joy for generations to come.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item reveal">
+                    <div class="bg-white p-6 rounded-lg shadow-lg">
+                        <h4 class="font-display text-xl font-bold text-sage-green mb-2">2024 - Community Growth</h4>
+                        <p class="text-gray-600 leading-relaxed">
+                            Today, we serve thousands of conscious consumers worldwide, maintaining our 
+                            commitment to small-batch production, artisan partnerships, and environmental 
+                            stewardship in every decision we make.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability Impact -->
+    <section class="py-20 parallax-bg" style="background-image: url('resources/hero-lifestyle.jpg');">
+        <div class="bg-white/95 backdrop-blur-sm py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16 reveal">
+                    <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Environmental Impact</h3>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                        Our commitment to sustainability is measured in real environmental benefits 
+                        that make a difference for our planet.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="text-center reveal">
+                        <div class="text-4xl font-bold text-sage-green mb-2">3.7</div>
+                        <h4 class="font-semibold text-lg mb-2">Tonnes CO₂ Retained</h4>
+                        <p class="text-gray-600 text-sm">Per hectare of flax cultivation annually</p>
+                    </div>
+                    
+                    <div class="text-center reveal">
+                        <div class="text-4xl font-bold text-sage-green mb-2">0</div>
+                        <h4 class="font-semibold text-lg mb-2">Pesticides</h4>
+                        <p class="text-gray-600 text-sm">Required for flax cultivation</p>
+                    </div>
+                    
+                    <div class="text-center reveal">
+                        <div class="text-4xl font-bold text-sage-green mb-2">100</div>
+                        <h4 class="font-semibold text-lg mb-2">Days Growth Cycle</h4>
+                        <p class="text-gray-600 text-sm">From seed to harvest</p>
+                    </div>
+                    
+                    <div class="text-center reveal">
+                        <div class="text-4xl font-bold text-sage-green mb-2">5x</div>
+                        <h4 class="font-semibold text-lg mb-2">Less Emissions</h4>
+                        <p class="text-gray-600 text-sm">Compared to polyester production</p>
+                    </div>
+                </div>
+                
+                <div class="mt-16 reveal">
+                    <div id="impact-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications -->
+    <section class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Our Certifications</h3>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    Independent certifications validate our commitment to the highest standards 
+                    of sustainability and ethical production.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="certification-badge reveal">
+                    <div class="w-16 h-16 bg-sage-green rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-2">European Flax®</h4>
+                    <p class="text-gray-600 text-sm">
+                        Guarantees traceability and quality of European linen fibers, 
+                        ensuring sustainable farming practices and premium quality.
+                    </p>
+                </div>
+                
+                <div class="certification-badge reveal">
+                    <div class="w-16 h-16 bg-sage-green rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-2">OEKO-TEX®</h4>
+                    <p class="text-gray-600 text-sm">
+                        Certifies that our products are free from harmful chemicals and 
+                        safe for human use, meeting strict environmental standards.
+                    </p>
+                </div>
+                
+                <div class="certification-badge reveal">
+                    <div class="w-16 h-16 bg-sage-green rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path>
+                        </svg>
+                    </div>
+                    <h4 class="font-display text-xl font-bold mb-2">Fair Trade</h4>
+                    <p class="text-gray-600 text-sm">
+                        Ensures fair wages, safe working conditions, and community development 
+                        support for all our artisan partners and workers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section class="py-20" style="background-color: var(--linen-oatmeal);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-4">Meet Our Team</h3>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    The passionate individuals behind our mission to create sustainable luxury linen products.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="team-member reveal">
+                    <img src="https://kimi-web-img.moonshot.cn/img/nomadthelabel.com/a2853337d5aa8481e2b738eb53ac11a8f466a2c9.jpg" alt="Sarah Chen" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h4 class="font-display text-xl font-bold mb-2">Sarah Chen</h4>
+                        <p class="text-sage-green font-medium mb-3">Founder & Creative Director</p>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            With 15 years in sustainable fashion, Sarah founded Pure Linen Living to bridge 
+                            the gap between luxury and environmental responsibility.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="team-member reveal">
+                    <img src="https://kimi-web-img.moonshot.cn/img/cultiver.com/4b0f5ca2501330dac0e9528b8751dbb0edc1e65a.jpg" alt="Marcus Weber" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h4 class="font-display text-xl font-bold mb-2">Marcus Weber</h4>
+                        <p class="text-sage-green font-medium mb-3">Head of Sustainability</p>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            Marcus ensures our entire supply chain meets the highest environmental standards, 
+                            from flax cultivation to final product delivery.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="team-member reveal">
+                    <img src="https://kimi-web-img.moonshot.cn/img/lushfabric.com/f84671e76f9d069c8683484ac1c95cd1ab65e27c.jpg" alt="Elena Rodriguez" class="w-full h-64 object-cover">
+                    <div class="p-6">
+                        <h4 class="font-display text-xl font-bold mb-2">Elena Rodriguez</h4>
+                        <p class="text-sage-green font-medium mb-3">Production Manager</p>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            Elena oversees our artisan partnerships, ensuring traditional techniques 
+                            are preserved while maintaining our quality standards.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="reveal">
+                <h3 class="font-display text-4xl font-bold text-gray-800 mb-6">Join Our Journey</h3>
+                <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                    Be part of a community that values sustainability, quality, and timeless design. 
+                    Every purchase supports our mission to create positive environmental and social impact.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="products.html" class="inline-flex items-center px-8 py-4 bg-sage-green text-white rounded-full font-medium hover:bg-forest-green transition-colors duration-300">
+                        Shop Collection
+                        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                        </svg>
+                    </a>
+                    <a href="index.html" class="inline-flex items-center px-8 py-4 border-2 border-sage-green text-sage-green rounded-full font-medium hover:bg-sage-green hover:text-white transition-colors duration-300">
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h4 class="font-display text-2xl font-bold text-gradient mb-4">Pure Linen Living</h4>
+                <p class="text-gray-300 mb-8">Sustainable luxury for modern life</p>
+                <p class="text-sm text-gray-400">
+                    © 2024 Pure Linen Living. Crafted with care for people and planet.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h3 class="font-display text-xl font-bold">Shopping Cart</h3>
+                <button id="close-cart" class="p-2 hover:bg-gray-100 rounded-full">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+            <p class="text-gray-500 text-center">Your cart is empty</p>
+        </div>
+        
+        <div class="border-t p-6">
+            <div class="flex justify-between items-center mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cart-total" class="font-bold text-xl text-sage-green">$0</span>
+            </div>
+            <button id="checkout-btn" class="w-full bg-sage-green text-white py-3 rounded-full font-medium hover:bg-forest-green transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Cart Overlay -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
